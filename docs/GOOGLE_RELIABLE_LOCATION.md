@@ -36,8 +36,20 @@ Validation, evidence deduplication, adaptive clustering, robust median centers,
 anchor-relative kinematics, pending relocation and hysteresis reduce isolated
 teleports. Distinct observations are not necessarily distinct contributing phones.
 Own-report flags or excellent claimed accuracy cannot confirm a relocation alone.
-Distant singletons remain pending; confirmed clusters can relocate. Implausible
-jumps also require two minutes of evidence. Kinematic limits relax as the anchor
+Distant singletons normally remain pending; confirmed clusters can relocate.
+A plausible Google relocation can also be confirmed by an Apple sighting of
+the same original device (never a different member of a unified view). The
+observations must be within two minutes, both report measured accuracy within
+200 m, and agree within a bounded distance (at most 120 m). This publishes the
+original Google coordinates and timestamp at MEDIUM confidence, not an Apple
+position relabelled as Google. Late Apple sightings can confirm existing Raw
+reports; an Apple sighting alone cannot make up for a missing Google report.
+When the old anchor is stale, a plausible new site can also pass with at least
+three distinct, accurate Google sightings over up to two hours. They must be
+at least two minutes apart and agree within a bounded radius. This never lowers
+a higher configured support threshold. Repeated fetches do not count.
+Implausible jumps still need two minutes of independent Google evidence.
+Kinematic limits relax as the anchor
 ages, and coherent travel can confirm car/train motion without a stationary cluster.
 Returning to the anchor marks unconfirmed jumps as outliers; sub-5 m refinements
 retain the center. A first valid point is LOW evidence. Confidence is heuristic,
@@ -55,6 +67,8 @@ raw_json preserves literal NaN/Infinity. This is decoded report serialization,
 not captured HTTP/protobuf bytes.
 
 SQLite events.db holds immutable originals and separate rebuildable analysis.
+An accepted cross-provider confirmation retains its observation time and
+distance in derived storage so normal Apple event retention cannot undo it.
 Missing/null accuracy stays unknown, not invalid by itself: geometry uses the
 base radius internally, with no precision bonus and public accuracy=null.
 MQTT/Home Assistant omits `gps_accuracy` when it is unknown; the position is
@@ -157,9 +171,19 @@ cluster → analisi spazio/tempo → valutazione candidati → posizione affidab
    accuracy eccessivamente ampie. Si applica anche la finestra temporale.
 5. Il centro usa mediane lat/lon, con longitudine srotolata attraverso la linea
    del cambio data. Una accuracy dichiarata di 1 m non domina il cluster.
-6. Un punto lontano singolo diventa PENDING e non sposta l'ancora. Consenso
-   temporale/spaziale può confermare il trasferimento; per salti cinematicamente
-   implausibili occorrono anche almeno due minuti di evidenze nel nuovo luogo.
+6. Un punto lontano singolo normalmente resta PENDING. Se lo spostamento è
+   plausibile, può confermarlo un avvistamento Apple dello stesso dispositivo
+   originale, non di un altro membro della vista unificata. I due punti devono
+   distare al massimo due minuti, avere entrambi un'accuratezza misurata entro
+   200 m e concordare entro un raggio adattivo di massimo 120 m. Il risultato
+   mantiene coordinate e orario Google con confidenza MEDIA. Vale anche se
+   Apple arriva dopo; senza un punto Google non viene inventata una posizione.
+   Con un'ancora scaduta, anche almeno tre avvistamenti Google distinti e
+   coerenti entro due ore possono confermare uno spostamento plausibile. Devono
+   essere distanziati di almeno due minuti; una soglia di consenso più alta
+   resta valida e scaricare lo stesso report più volte non conta.
+   Per salti cinematicamente implausibili resta necessario il consenso Google
+   con almeno due minuti di evidenze nel nuovo luogo.
 7. La soglia cinematica si rilassa con l'età dell'ancora, evitando lock-in dopo
    ore senza dati. Sequenze plausibili e direzionalmente coerenti possono
    confermare viaggi in auto/treno anche senza un cluster fermo.
